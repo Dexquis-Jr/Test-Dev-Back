@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  nom          String?
+  email        String
+  phone        String        @unique
+  montantTotal  Int       @default(0)
+  transactions transaction[]
+}
+
+model transaction {
+  id      String   @id @default(auto()) @map("_id") @db.ObjectId
+  montant Int
+  type    Typetransaction
+  status    TransactionStatus @default(ENCOURS)
+  date    DateTime @default(now())
+  userId  String   @db.ObjectId
+  user    User     @relation(fields: [userId], references: [id])
+}
+
+enum Typetransaction {
+  EN_COURS
+  CREDIT
+  DEBIT
+}
+
+enum TransactionStatus {
+  ENCOURS
+  ECHEC
+  SUCCESS
+
+}
