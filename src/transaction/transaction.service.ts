@@ -10,6 +10,7 @@ import { CreateTransactionDto } from './dto/create-transaction.dto';
 export class TransactionService {
   constructor(private prisma: PrismaService) {}
 
+  //   La methode qui permet de créer une transaction
   async createTransaction(userId: string, dto: CreateTransactionDto) {
     return this.prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({
@@ -49,7 +50,9 @@ export class TransactionService {
       });
     });
   }
+  //   Fin de la methode
 
+  //   La methode qui permet de lister les transactions d’un utilisateur
   async getUserTransactions(id: string) {
     const TransactionUser = await this.prisma.user.findUnique({
       where: { id },
@@ -67,64 +70,14 @@ export class TransactionService {
     });
     return TransactionUser;
   }
+  //  Fin de l methode
+
+  //   La methode qui permet de lister toutes les transactions
 
   async getAllTransactions() {
     return this.prisma.transaction.findMany({
       orderBy: { date: 'desc' },
     });
   }
-
-  //   async getUserTransactions(userId: string) {
-  //     const user = await this.prisma.user.findUnique({
-  //       where: { id: userId },
-  //     });
-
-  //     if (!user) {
-  //       throw new NotFoundException('Utilisateur introuvable');
-  //     }
-
-  //     return this.prisma.transaction.findMany({
-  //       where: { userId: userId },
-  //       orderBy: { date: 'desc' },
-  //     });
-  //   }
-
-  //   async makeTransaction(userId: string, dto: CreateTransactionDto) {
-  //     const user = await this.prisma.user.findUnique({
-  //       where: { id: userId },
-  //     });
-
-  //     if (!user) {
-  //       throw new NotFoundException('Utilisateur introuvable');
-  //     }
-
-  //     if (dto.montant <= 0) {
-  //       throw new BadRequestException('Le montant doit être supérieur à zéro');
-  //     }
-
-  //     if (dto.type === 'DEBIT' && user.montantTotal < dto.montant) {
-  //       throw new BadRequestException(
-  //         'Fonds insuffisants pour cette transaction',
-  //       );
-  //     }
-
-  //     const newMontantTotal =
-  //       dto.type === 'CREDIT'
-  //         ? Number(user.montantTotal) + dto.montant
-  //         : Number(user.montantTotal) - dto.montant;
-
-  //     await this.prisma.user.update({
-  //       where: { id: userId },
-  //       data: { montantTotal: newMontantTotal },
-  //     });
-
-  //     return this.prisma.transaction.create({
-  //       data: {
-  //         montant: dto.montant,
-  //         type: dto.type,
-  //         status: 'SUCCESS',
-  //         userId: userId,
-  //       },
-  //     });
-  //   }
+  //  Fin de l methode
 }
